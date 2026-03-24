@@ -1,53 +1,59 @@
-// https://github.com/Klerith/bolt-product-editor
+"use client";
 
-import { Navigate, useNavigate, useParams } from "react-router";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useProduct } from "@/admin/hooks/useProduct";
 import { CustomFullScreenLoading } from "@/components/custom/CustomFullScreenLoading";
 import { ProductForm } from "./ui/ProductForm";
 import type { Product } from "@/interfaces/product.interface";
 import { toast } from "sonner";
 
-export const AdminProductPage = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+export const AdminProductPage = ({ id }: { id: string }) => {
+  const router = useRouter();
+  const isNew = id === "new";
 
-  const { data: product, isError, isLoading, mutation } = useProduct(id || "");
+  const {
+    data: productData,
+    isError,
+    isLoading,
+    mutation,
+  } = useProduct(id || "");
 
-  const title = id === "new" ? "Nuevo producto" : "Editar producto";
-  const subtitle =
-    id === "new"
-      ? "Aquí puedes crear un nuevo producto."
-      : "Aquí puedes editar el producto.";
+  const title = isNew ? "Nuevo producto" : "Editar producto";
+  const subtitle = isNew
+    ? "Aquí puedes crear un nuevo producto."
+    : "Aquí puedes editar el producto.";
+
+  // Para productos nuevos, usamos un objeto inicial con el id "new"
+  const product = isNew ? ({ id: "new" } as Product) : productData;
+
+  useEffect(() => {
+    const shouldRedirect = !isNew && (isError || (!isLoading && !productData));
+    if (shouldRedirect) {
+      router.replace("/admin/products");
+    }
+  }, [isNew, isError, productData, isLoading, router]);
 
   const handleSubmit = async (
     productLike: Partial<Product> & { files?: File[] },
   ) => {
     await mutation.mutateAsync(productLike, {
       onSuccess: (data) => {
-        toast.success("Producto guardado correctamente", {
-          position: "top-right",
-        });
-        navigate(`/admin/products/${data.id}`);
+        toast.success("Producto guardado correctamente");
+        router.push(`/admin/products/${data.id}`);
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Error al guardar el producto", {
-          position: "top-right",
-        });
+      onError: () => {
+        toast.error("Error al guardar el producto");
       },
     });
   };
 
-  if (isError) {
-    return <Navigate to="/admin/products" />;
-  }
-
-  if (isLoading) {
+  if (isLoading && !isNew) {
     return <CustomFullScreenLoading />;
   }
 
-  if (!product) {
-    return <Navigate to="/admin/products" />;
+  if (!isNew && (isError || !product)) {
+    return <CustomFullScreenLoading />;
   }
 
   return (

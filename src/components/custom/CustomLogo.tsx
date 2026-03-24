@@ -1,18 +1,27 @@
-import { Link } from "react-router";
+import Link from "next/link";
+import Image from "next/image";
 
 interface Props {
   subtitle?: string;
 }
 
-export const CustomLogo = ({ subtitle = "Shop" }: Props) => {
+export const CustomLogo = ({ subtitle }: Props) => {
   return (
-    <Link to="/" className="flex items-center whitespace-nowrap">
-      <span className="text-xl font-montserrat font-bold m-0 whitespace-nowrap">
-        TESLO |
-      </span>
-      <p className="text-muted-foreground m-0 px-2 whitespace-nowrap">
-        {subtitle}
-      </p>
+    <Link href="/" className="flex items-center whitespace-nowrap gap-2">
+      <Image
+        src="/logo.jpg?v=2"
+        alt="Mirian Logo"
+        width={140}
+        height={50}
+        className="h-10 w-auto object-contain rounded-sm"
+        priority
+        unoptimized
+      />
+      {subtitle && (
+        <span className="text-muted-foreground text-sm font-medium">
+          {subtitle}
+        </span>
+      )}
     </Link>
   );
 };

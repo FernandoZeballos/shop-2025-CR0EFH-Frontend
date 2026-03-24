@@ -42,17 +42,27 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   // Actions
   login: async (email: string, password: string) => {
-    console.log({ email, password });
     try {
       const data = await loginAction(email, password);
       localStorage.setItem("token", data.token);
       set({ user: data.user, token: data.token, authStatus: "authenticated" });
       return true;
-    } catch (error) {
-      console.log(error);
+    } catch (error: unknown) {
+      const isAuthError =
+        typeof error === "object" &&
+        error !== null &&
+        "response" in error &&
+        typeof (error as { response?: { status?: number } }).response
+          ?.status === "number" &&
+        (error as { response: { status: number } }).response.status === 401;
+
       localStorage.removeItem("token");
       set({ user: null, token: null, authStatus: "not-authenticated" });
-      return false;
+
+      if (isAuthError) return false;
+
+      // Network/connection error – let the UI handle it
+      throw error;
     }
   },
 

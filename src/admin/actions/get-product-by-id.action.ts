@@ -1,4 +1,4 @@
-import { tesloApi } from "@/api/teslo-api";
+import { mirianApi } from "@/api/mirian-api";
 import type { Product } from "@/interfaces/product.interface";
 
 export const getProductByIdAction = async (id: string): Promise<Product> => {
@@ -11,7 +11,9 @@ export const getProductByIdAction = async (id: string): Promise<Product> => {
       description: "",
       price: 0,
       stock: 0,
-      gender: "men",
+      category: "",
+      units: [],
+      gender: "",
       sizes: [],
       images: [],
       slug: "",
@@ -19,11 +21,13 @@ export const getProductByIdAction = async (id: string): Promise<Product> => {
     } as unknown as Product;
   }
 
-  const { data } = await tesloApi.get<Product>(`/products/${id}`);
+  const { data } = await mirianApi.get<Product>(`/products/${id}`);
+
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
   const images = data.images.map((image) => {
     if (image.includes("http")) return image;
-    return `${import.meta.env.VITE_API_URL}/files/product/${image}`;
+    return `${baseUrl}/api/files/product/${image}`;
   });
 
   return {

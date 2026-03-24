@@ -1,17 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { getProductsAction } from "../actions/get-products.action";
-import { useParams, useSearchParams } from "react-router";
+import { useParams, useSearchParams } from "next/navigation";
 
 export const useProducts = () => {
-  const { gender } = useParams();
-  const [searchParams] = useSearchParams();
+  const params = useParams();
+  const searchParams = useSearchParams();
 
+  const category = params?.categoryId as string | undefined;
+  
   const query = searchParams.get("query") || "";
-  const limit = searchParams.get("limit") || 9;
-  const page = searchParams.get("page") || 1;
-  const sizes = searchParams.get("sizes") || undefined;
+  const limit = Number(searchParams.get("limit")) || 9;
+  const page = Number(searchParams.get("page")) || 1;
+  const units = searchParams.get("units") || undefined;
 
-  const offset = (Number(page) - 1) * Number(limit);
+  const offset = (page - 1) * limit;
 
   const price = searchParams.get("price") || "any";
 
@@ -42,14 +44,14 @@ export const useProducts = () => {
   return useQuery({
     queryKey: [
       "products",
-      { offset, limit, gender, sizes, minPrice, maxPrice, query },
+      { offset, limit, category, units, minPrice, maxPrice, query },
     ],
     queryFn: () =>
       getProductsAction({
-        limit: isNaN(+limit) ? 9 : limit,
-        offset: isNaN(+offset) ? 0 : offset,
-        gender,
-        sizes,
+        limit: isNaN(limit) ? 9 : limit,
+        offset: isNaN(offset) ? 0 : offset,
+        category,
+        units,
         minPrice,
         maxPrice,
         query,

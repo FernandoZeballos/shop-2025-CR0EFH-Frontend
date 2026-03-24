@@ -1,4 +1,6 @@
-import { useSearchParams } from "react-router";
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../ui/button";
 
@@ -7,16 +9,25 @@ interface Props {
 }
 
 export const CustomPagination = ({ totalPages }: Props) => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
 
-  const queryPage = searchParams.get("page") ?? "1";
+  const queryPage = searchParams?.get("page") ?? "1";
   const page = isNaN(+queryPage) ? 1 : +queryPage;
 
-  const handlePageChange = (page: number) => {
-    if (page < 1 || page > totalPages) return;
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages) return;
 
-    searchParams.set("page", page.toString());
-    setSearchParams(searchParams);
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("page", newPage.toString());
+    
+    // Si estamos en el home, añadimos el parámetro de scroll automático
+    if (pathname === "/") {
+      params.set("scrollTo", "catalog");
+    }
+
+    router.replace(`${pathname}?${params.toString()}`);
   };
 
   return (
@@ -41,14 +52,6 @@ export const CustomPagination = ({ totalPages }: Props) => {
           {index + 1}
         </Button>
       ))}
-
-      {/* <Button variant="outline" size="sm">
-        2
-      </Button>
-       */}
-      {/* <Button variant="ghost" size="sm" disabled>
-        <MoreHorizontal className="h-4 w-4" />
-      </Button> */}
 
       <Button
         variant="outline"
