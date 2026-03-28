@@ -23,8 +23,12 @@ export const OfferSchema = z.object({
   active: z.boolean().optional(),
   isActive: z.boolean().optional(),
   isFeatured: z.boolean().optional().default(false),
+  startDate: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
   products: z.array(OfferProductSchema).default([]),
+  productIds: z.array(z.string()).optional(),
   exclusiveProduct: OfferProductSchema.nullable().optional(),
+  exclusiveProductId: z.string().nullable().optional(),
 });
 
 export type Offer = z.infer<typeof OfferSchema>;

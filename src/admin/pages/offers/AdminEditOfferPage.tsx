@@ -8,13 +8,14 @@ import { toast } from "sonner";
 import { Sparkles, ArrowLeft, Lightbulb, Rocket, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
+import { useMemo } from "react";
 
 export const AdminEditOfferPage = ({ id }: { id: string }) => {
   const router = useRouter();
   const { data: offerData, isLoading } = useAdminOffer(id);
   const updateMutation = useUpdateOffer();
 
-  const handleUpdateOffer = async (data: any) => {
+  const handleUpdateOffer = async (data: unknown) => {
     updateMutation.mutate({ id, payload: data }, {
       onSuccess: () => {
         toast.success("¡Campaña actualizada con éxito!", {
@@ -23,13 +24,35 @@ export const AdminEditOfferPage = ({ id }: { id: string }) => {
         });
         router.push("/admin/ofertas");
       },
-      onError: (err: any) => {
+      onError: (err: unknown) => {
+        const errorMessage = (err instanceof Error) 
+          ? err.message 
+          : "Por favor revisa los datos ingresados.";
+
         toast.error("Error al actualizar la oferta", {
-          description: err.message || "Por favor revisa los datos ingresados."
+          description: errorMessage
         });
       }
     });
   };
+
+  const initialData = useMemo(() => {
+    if (!offerData) return undefined;
+    
+    return {
+      title: offerData.title,
+      description: offerData.description || "",
+      offerType: offerData.offerType,
+      discountPercentage: offerData.discountPercentage || 0,
+      buyQuantity: offerData.buyQuantity || undefined,
+      payQuantity: offerData.payQuantity || undefined,
+      startDate: offerData.startDate ? format(new Date(offerData.startDate), "yyyy-MM-dd") : "",
+      endDate: offerData.endDate ? format(new Date(offerData.endDate), "yyyy-MM-dd") : "",
+      productIds: offerData.products ? offerData.products.map(p => p.id) : [],
+      exclusiveProductId: offerData.exclusiveProductId || offerData.exclusiveProduct?.id || undefined,
+      isFeatured: offerData.isFeatured || false,
+    };
+  }, [offerData]);
 
   if (isLoading) {
     return (
@@ -48,20 +71,6 @@ export const AdminEditOfferPage = ({ id }: { id: string }) => {
       </div>
     );
   }
-
-  const initialData = {
-    title: offerData.title,
-    description: offerData.description || "",
-    offerType: offerData.offerType,
-    discountPercentage: offerData.discountPercentage || 0,
-    buyQuantity: offerData.buyQuantity || undefined,
-    payQuantity: offerData.payQuantity || undefined,
-    startDate: offerData.startDate ? format(new Date(offerData.startDate), "yyyy-MM-dd") : "",
-    endDate: offerData.endDate ? format(new Date(offerData.endDate), "yyyy-MM-dd") : "",
-    productIds: offerData.products ? offerData.products.map(p => p.id) : [],
-    exclusiveProductId: offerData.exclusiveProductId || undefined,
-    isFeatured: offerData.isFeatured || false,
-  };
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 pb-20 px-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
